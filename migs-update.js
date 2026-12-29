@@ -41,7 +41,7 @@ async function models(key){
 function score(n){return (/flash/.test(n)?100:0)+(!/preview|experimental|exp-/.test(n)?50:0)+(/2\.5/.test(n)?10:0)-(/lite/.test(n)?5:0);}
 async function apiError(r){let j={};try{j=await r.json();}catch{}const msg=j.error?.message||r.statusText;
  const labels={400:'Pedido recusado',401:'Chave inválida',403:'Acesso negado ou chave restrita',404:'Modelo indisponível',429:'Limite de uso/cota atingido',500:'Falha temporária do Google',503:'Serviço temporariamente indisponível'};
- const e=Error((labels[r.status]||'Falha na API')+' (HTTP '+r.status+'): '+String(msg).slice(0,1200));e.status=r.status;return e;
+ const det=JSON.stringify(j.error?.details||[]).slice(0,900);const e=Error((labels[r.status]||'Falha na API')+' (HTTP '+r.status+'): '+String(msg).slice(0,500)+' '+det);e.status=r.status;return e;
 }
 async function request(payload){
  const key=String(state.customApiKey||'').trim();if(!key)throw Error('API_KEY_MISSING');
