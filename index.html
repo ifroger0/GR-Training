@@ -1643,7 +1643,7 @@ window.sendChatMessage = async function (customText) {
   } catch (e) {
     p.chatMessages.push({ role: 'model', text: e.message === 'API_KEY_MISSING'
       ? 'Falta colar a chave da IA na engrenagem ⚙️ pra eu assumir o controle do app! 💅'
-      : 'Deu pane na rede, tenta mandar de novo! 💅' });
+      : 'Deu pane aqui 💅 Motivo: ' + String(e.message || 'erro desconhecido').slice(0, 300) });
   }
   state.isChatLoading = false;
   if (state.activeProfile === pid && state.currentTab !== 'Chat') { p.unreadChatCount = (p.unreadChatCount || 0) + 1; updateChatBadge(); }
