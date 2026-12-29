@@ -961,8 +961,7 @@ async function initCloudSync() {
       import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`)
     ]);
     const app = appMod.initializeApp(firebaseConfig);
-    try { state.auth = authMod.initializeAuth(app, { persistence: [authMod.indexedDBLocalPersistence, authMod.browserLocalPersistence] }); }
-    catch (e) { state.auth = authMod.getAuth(app); }
+    state.auth = authMod.getAuth(app);
     try { await authMod.setPersistence(state.auth, authMod.browserLocalPersistence); } catch (e) {}
     state.authMod = authMod;
     state.db = fsMod.getFirestore(app); state.fsModules = fsMod;
