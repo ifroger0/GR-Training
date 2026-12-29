@@ -1,4 +1,4 @@
-const CACHE = 'gr-training-v3';
+const CACHE = 'gr-training-v4';
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', './index.html', './manifest.json'])).catch(() => {})); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
@@ -13,6 +13,8 @@ self.addEventListener('fetch', e => {
   e.respondWith(caches.open(CACHE).then(async c => {
     const hit = await c.match(req);
     const net = fetch(req).then(r => { if (r.ok || r.type === 'opaque') c.put(req, r.clone()); return r; }).catch(() => hit);
+    // Navegação e scripts do app: rede primeiro (atualização chega na hora), cache só offline
+    if (req.mode === 'navigate' || /\.(html|js)$/.test(url.pathname)) return net;
     return hit || net;
   }));
 });
