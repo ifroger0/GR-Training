@@ -1617,7 +1617,7 @@ window.sendChatMessage = async function (customText) {
   p.chatMessages.push({ role: 'user', text });
   state.isChatLoading = true; render(); scrollChatToBottom();
 
-  let hist = p.chatMessages.slice(-10);
+  let hist = p.chatMessages.filter(m => !(m.role === 'model' && /pane|Motivo:/i.test(m.text))).slice(-10);
   while (hist.length && hist[0].role !== 'user') hist = hist.slice(1);
   const payload = {
     contents: hist.map(m => ({ role: m.role === 'user' ? 'user' : 'model', parts: [{ text: m.text }] })),
