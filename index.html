@@ -961,7 +961,10 @@ async function initCloudSync() {
       import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`)
     ]);
     const app = appMod.initializeApp(firebaseConfig);
-    state.auth = authMod.getAuth(app); state.authMod = authMod;
+    try { state.auth = authMod.initializeAuth(app, { persistence: [authMod.indexedDBLocalPersistence, authMod.browserLocalPersistence] }); }
+    catch (e) { state.auth = authMod.getAuth(app); }
+    try { await authMod.setPersistence(state.auth, authMod.browserLocalPersistence); } catch (e) {}
+    state.authMod = authMod;
     state.db = fsMod.getFirestore(app); state.fsModules = fsMod;
     authMod.getRedirectResult(state.auth).catch(e => { setAuthError(authErrorMessage(e)); showToast('Falha no login. Veja detalhes em ⚙️.', 5000); });
     authMod.onAuthStateChanged(state.auth, async u => {
