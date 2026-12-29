@@ -45,16 +45,16 @@ async function apiError(r){let j={};try{j=await r.json();}catch{}const msg=j.err
 }
 async function request(payload){
  const key=String(state.customApiKey||'').trim();if(!key)throw Error('API_KEY_MISSING');
- let list;try{list=await models(key);}catch(e){list=[];} list=[...new Set(['models/gemini-2.5-flash','models/gemini-2.5-flash-lite','models/gemini-2.0-flash',...list])];let last;
+ let list;try{list=await models(key);}catch(e){list=[];} list=[...new Set(['models/gemini-2.5-flash-lite','models/gemini-2.0-flash-lite','models/gemini-2.5-flash','models/gemini-2.0-flash',...list])];let last;
  const body=copy(payload);delete body.tools;delete body.toolConfig;
- for(const model of list.slice(0,4)){
+ for(const model of list.slice(0,6)){
   for(let attempt=0;attempt<3;attempt++){
    try{
     const r=await fetch('https://generativelanguage.googleapis.com/v1beta/'+model+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify(body),signal:AbortSignal.timeout(90000)});
     if(!r.ok)throw await apiError(r);
     const j=await r.json();const c=j.candidates?.[0];if(!c?.content?.parts?.some(p=>p.text))throw Error('O Gemini não retornou texto. Motivo: '+(j.promptFeedback?.blockReason||c?.finishReason||'resposta vazia'));
     return j;
-   }catch(e){last=e;if([400,404].includes(e.status))break;if([429,500,502,503,504].includes(e.status)){if(attempt<2){await new Promise(r=>setTimeout(r,1500*2**attempt));continue;}break;}throw e;}
+   }catch(e){last=e;if([400,404].includes(e.status))break;if(e.status===429)break;if([500,502,503,504].includes(e.status)){if(attempt<1){await new Promise(r=>setTimeout(r,1500*2**attempt));continue;}break;}throw e;}
   }
  }
  throw last;
