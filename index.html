@@ -400,8 +400,8 @@
         <div>
           <label for="gemini-api-input" class="block text-xs font-bold uppercase tracking-wider text-yellow-400 mb-1.5">Chave da IA (Gemini)</label>
           <p id="gemini-status" class="text-xs text-slate-400 mb-2 leading-relaxed"></p>
-          <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="inline-block text-xs font-bold text-yellow-400 underline mb-2">Pegar chave grátis no Google AI Studio ↗</a>
-          <div class="flex gap-2">
+          <a id="gemini-key-link" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="inline-block text-xs font-bold text-yellow-400 underline mb-2">Pegar chave grátis no Google AI Studio ↗</a>
+          <div id="gemini-key-form" class="flex gap-2">
             <input type="password" id="gemini-api-input" autocomplete="off" placeholder="Cole a chave aqui" class="flex-1 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-slate-100 text-xs focus:border-yellow-400 outline-none" />
             <button type="button" onclick="saveCustomApiKey()" class="bg-yellow-400 hover:bg-yellow-300 text-onacc font-bold px-4 py-2.5 rounded-xl text-xs active:scale-95">Salvar</button>
           </div>
@@ -840,12 +840,20 @@ async function syncAiKeyWithCloud() {
     updateGeminiStatus();
   } catch (e) { handleCloudError('chave da IA', e); }
 }
+let geminiKeyEditing = false;
+window.toggleGeminiKeyEdit = function () { geminiKeyEditing = !geminiKeyEditing; updateGeminiStatus(); if (geminiKeyEditing) $('gemini-api-input')?.focus(); };
 function updateGeminiStatus() {
-  const el = $('gemini-status');
-  if (!el) return;
-  el.textContent = getEffectiveApiKey()
-    ? (state.user ? '✅ Chave ativa e guardada na nuvem protegida: vale em todos os seus aparelhos.' : '✅ Chave ativa neste aparelho. Entre com sua conta para compartilhar com os outros aparelhos.')
-    : 'Sem chave: cole a chave do Google AI Studio uma única vez. Depois de entrar na conta, ela vale em todos os aparelhos.';
+  const el = $('gemini-status'); if (!el) return;
+  const has = !!getEffectiveApiKey();
+  const form = $('gemini-key-form'), link = $('gemini-key-link');
+  if (has && !geminiKeyEditing) {
+    el.innerHTML = '✅ <b>Chave inserida</b>' + (state.user ? ' e guardada na nuvem: vale em todos os seus aparelhos.' : ' neste aparelho. Entre com sua conta para valer nos outros aparelhos.')
+      + ' <button type="button" onclick="toggleGeminiKeyEdit()" class="ml-1 bg-slate-800 hover:bg-slate-700 text-slate-100 font-bold px-3 py-1.5 rounded-lg text-xs active:scale-95">Alterar</button>';
+    if (form) form.style.display = 'none'; if (link) link.style.display = 'none';
+  } else {
+    el.textContent = has ? 'Cole a nova chave e toque em Salvar para substituir a atual.' : 'Sem chave: cole a chave do Google AI Studio uma única vez. Depois de entrar na conta, ela vale em todos os aparelhos.';
+    if (form) form.style.display = ''; if (link) link.style.display = '';
+  }
 }
 
 async function syncAllProfilesFromCloud() {
@@ -1683,7 +1691,7 @@ window.closeSettingsModal = function () { $('settings-modal').classList.add('hid
 window.saveCustomApiKey = async function () {
   const val = $('gemini-api-input').value.trim();
   if (!val && getEffectiveApiKey() && !window.confirm('Remover a chave da IA de todos os aparelhos?')) return;
-  state.customApiKey = val;
+  state.customApiKey = val; geminiKeyEditing = false;
   try { val ? localStorage.setItem('HT_SHARED_GEMINI_KEY', val) : localStorage.removeItem('HT_SHARED_GEMINI_KEY'); } catch (e) {}
   if (cloudReady()) {
     try { await state.fsModules.setDoc(aiDocRef(), { geminiKey: val, updatedAt: nowIso() }); }
