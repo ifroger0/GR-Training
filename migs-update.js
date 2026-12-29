@@ -45,7 +45,7 @@ async function apiError(r){let j={};try{j=await r.json();}catch{}const msg=j.err
 }
 async function request(payload){
  const key=String(state.customApiKey||'').trim();if(!key)throw Error('API_KEY_MISSING');
- let list;try{list=await models(key);}catch(e){list=[];} list=[...new Set(['models/gemini-2.5-flash-lite','models/gemini-2.0-flash-lite','models/gemini-2.5-flash','models/gemini-2.0-flash',...list])];let last;
+ let list;try{list=await models(key);}catch(e){list=[];} list=[...new Set(['models/gemini-3.5-flash-lite','models/gemini-3.1-flash-lite','models/gemini-2.5-flash-lite','models/gemini-3-flash-preview',...list.filter(m=>!/gemini-2\.0|gemini-2\.5-flash$/.test(m))])];let last;
  const body=copy(payload);delete body.tools;delete body.toolConfig;
  for(const model of list.slice(0,6)){
   for(let attempt=0;attempt<3;attempt++){
